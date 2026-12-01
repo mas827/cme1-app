@@ -1,0 +1,8 @@
+{
+  "_note": "set -> 問番号(2桁) -> 公式の正解記号。validate が questions.json の answer と照合する",
+  "_verified": "2026-11-29 fe-exam-app の data/answer_keys.json（IPA 公式解答PDF 2019r01a_fe_am_ans.pdf・2018h30h_fe_am_ans.pdf を目視で確認済みの正解列）と照合し、6問とも一致",
+  "keys": {
+    "2019A": {"04": "ア", "05": "ア", "22": "イ", "28": "イ", "30": "エ"},
+    "2018H": {"30": "ウ"}
+  }
+}

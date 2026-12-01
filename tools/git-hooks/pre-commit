@@ -1,0 +1,30 @@
+#!/bin/sh
+# コミット前の検査：ファイルの種類・大きさ・個人情報・作者のメールアドレス
+dir=$(dirname "$0")
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+ng=0
+
+git diff --cached --name-only --diff-filter=ACMR > "$tmp/names"
+git diff --cached --diff-filter=ACMR -U0 | grep '^+' | grep -v '^+++' > "$tmp/content"
+# ファイル名そのものも内容の検査にかける
+cat "$tmp/names" >> "$tmp/content"
+sh "$dir/guard.sh" "$tmp/names" "$tmp/content" || ng=1
+
+# 2MB を超えるファイル（スキャン画像などの混入を防ぐ）
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  size=$(wc -c < "$f")
+  if [ "$size" -gt 2000000 ]; then
+    echo "NG: 2MB を超えるファイルです: $f ($size バイト)" >&2
+    ng=1
+  fi
+done < "$tmp/names"
+
+# 作者は GitHub の noreply アドレスに限る
+case "$(git var GIT_AUTHOR_IDENT)" in
+  *@users.noreply.github.com\>*) ;;
+  *) echo "NG: 作者のメールアドレスが GitHub の noreply アドレスではありません（git config user.email を確認）" >&2; ng=1 ;;
+esac
+
+exit $ng

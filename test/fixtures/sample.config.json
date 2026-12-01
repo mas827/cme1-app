@@ -1,0 +1,16 @@
+{
+  "appId": "tpl",
+  "title": "試験学習アプリ（雛形）",
+  "shortTitle": "雛形",
+  "dataSource": "bundled",
+  "publicSources": ["基本情報技術者試験"],
+  "labels": "kana",
+  "examDate": null,
+  "glossary": {"enabled": true},
+  "mock": {
+    "minutes": 30,
+    "blueprint": [["basic-theory", 2], ["hardware", 1], ["database", 2], ["network", 1]],
+    "fallback": "group"
+  },
+  "passRule": null
+}

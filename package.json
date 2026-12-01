@@ -1,0 +1,27 @@
+{
+  "name": "cme1-app",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "EXAM_CONFIG=test/fixtures/sample.config.json node --test",
+    "validate": "node tools/validate.mjs",
+    "derive-tags": "node tools/derive_tags.mjs",
+    "derive-tf": "node tools/derive_tf.mjs",
+    "render-check": "node tools/render_check.mjs",
+    "build-pack": "node tools/build_pack.mjs"
+  },
+  "dependencies": {
+    "katex": "0.18.11",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

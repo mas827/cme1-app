@@ -1,0 +1,28 @@
+#!/bin/sh
+# push 前の検査：送るコミットすべての作者・コミッタ・ファイル・内容
+dir=$(dirname "$0")
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+zero=0000000000000000000000000000000000000000
+ng=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # ブランチの削除
+  # まだどのリモートにも無いコミットだけを検査する（main から取り込んだ GitHub 上のコミットは除く）
+  range="$local_sha --not --remotes"
+  # shellcheck disable=SC2086
+  git log --format='%an <%ae>%n%cn <%ce>' $range > "$tmp/idents"
+  # 許可：自分の noreply アドレスと、GitHub のブラウザでのマージ（コミッタ noreply@github.com）
+  if grep -v -E -q '@users\.noreply\.github\.com>$|^GitHub <noreply@github\.com>$' "$tmp/idents"; then
+    echo "NG: noreply 以外のメールアドレスのコミットがあります（$local_ref）" >&2
+    ng=1
+  fi
+  # shellcheck disable=SC2086
+  git log --format= --name-only $range | sort -u | grep -v '^$' > "$tmp/names"
+  # shellcheck disable=SC2086
+  { git log -p --format='%an%n%cn%n%B' $range | grep -v '^---\|^+++' ; cat "$tmp/names"; } > "$tmp/content"
+  sh "$dir/guard.sh" "$tmp/names" "$tmp/content" || ng=1
+done
+
+[ $ng -eq 0 ] || echo "push を中止しました。" >&2
+exit $ng

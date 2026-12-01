@@ -1,0 +1,16 @@
+{
+  "appId": "cme1",
+  "title": "計算力学技術者1級（固体）",
+  "shortTitle": "計算力学1級",
+  "dataSource": "pack",
+  "publicSources": [],
+  "labels": "circled",
+  "examDate": null,
+  "glossary": {"enabled": true},
+  "mock": {
+    "minutes": 120,
+    "blueprint": [["nl-stress", 6], ["material-nl", 8], ["geometric-nl", 7], ["contact", 6], ["fracture-fatigue", 6], ["dynamics", 4], ["heat", 4], ["element", 7], ["numerical", 5], ["vv-qa", 6], ["coupled", 2], ["rubber", 1], ["damage", 1], ["anisotropic", 1], ["civil", 1]],
+    "fallback": "group"
+  },
+  "passRule": {"total": 0.5, "strong": {"rate": 0.7, "min": 3}, "zeroMax": 2}
+}

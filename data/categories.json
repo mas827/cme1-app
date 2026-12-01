@@ -1,0 +1,12 @@
+{
+  "_source": "IPA 試験要綱・出題範囲（基本情報技術者試験 科目A）の中分類。動作確認用サンプルに使う分だけを収録",
+  "groups": [
+    {"id": "tech", "label": "テクノロジ系"}
+  ],
+  "categories": [
+    {"id": "basic-theory", "label": "基礎理論", "group": "tech"},
+    {"id": "hardware", "label": "ハードウェア", "group": "tech"},
+    {"id": "database", "label": "データベース", "group": "tech"},
+    {"id": "network", "label": "ネットワーク", "group": "tech"}
+  ]
+}
