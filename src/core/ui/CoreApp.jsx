@@ -10,6 +10,7 @@ import { Quiz } from "./screens/Quiz.jsx";
 import { Result } from "./screens/Result.jsx";
 import { Settings } from "./screens/Settings.jsx";
 import { Setup } from "./screens/Setup.jsx";
+import { Stats } from "./screens/Stats.jsx";
 import { useDataset } from "./useDataset.js";
 import { useStore } from "./useStore.js";
 
@@ -99,7 +100,8 @@ export function CoreApp({ config }) {
   else if (top === "list") screen = <List data={data} store={store} today={today} params={route.params} />;
   else if (top === "q" && arg) screen = <Detail data={data} id={arg} labels={labels} />;
   else if (top === "settings") screen = <Settings config={config} store={store} data={data} today={today} />;
-  else if (["mock", "glossary", "stats"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
+  else if (top === "stats") screen = <Stats config={config} data={data} store={store} today={today} />;
+  else if (["mock", "glossary"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
   else screen = <Home data={data} store={store} today={today} />;
 
   return (

@@ -2,6 +2,7 @@
 import { addDays, daysBetween, fromNum, toNum } from "./dates.js";
 
 export const MASTERED_INTERVAL = 21;
+export const STATS_DAYS = 30; // 統計の集計期間（直近30日・設計書 §7.4）
 export const DAILY_KEEP_DAYS = 400;
 
 export function isMastered(card) {

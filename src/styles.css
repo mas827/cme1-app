@@ -155,3 +155,26 @@ button { font: inherit; color: inherit; }
 .settings input[type="number"] { width: 5em; }
 .settings .note { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
 .settings .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* --- 統計（設計書 §7.4）。系列は1つなので単色・凡例なし。値は文字の色で常に横に出す --- */
+.stats section { border-top: 1px solid var(--border); padding: 12px 0; }
+.stats h3 { font-size: 1rem; margin: 0 0 8px; }
+.stats .note { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
+.pass-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.pass-list li { display: flex; gap: 8px; align-items: baseline; }
+.pass-list .mark { font-weight: 700; white-space: nowrap; }
+.pass-list .ok .mark { color: var(--ok); }
+.pass-list .ng .mark { color: var(--ng); }
+.bars { --label-w: 9em; --value-w: 6em; position: relative; display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: var(--label-w) 1fr var(--value-w); gap: 6px; align-items: center; font-size: 0.85rem; }
+.bar-label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; font-size: 0.8rem; }
+.bar-track { height: 10px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+.bar { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+.bars-rule { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
+.matrix { border-collapse: collapse; width: 100%; }
+.matrix th, .matrix td { border: 1px solid var(--border); padding: 4px; text-align: center; font-size: 0.9rem; }
+.matrix .cell { width: 100%; min-height: 40px; background: none; border: 0; font-variant-numeric: tabular-nums; }
+.matrix .cell.warn { color: var(--ng); font-weight: 700; }
+.status-list { list-style: none; padding: 0; margin: 0; }
+.status-list .list-row { grid-template-columns: 1fr auto; }

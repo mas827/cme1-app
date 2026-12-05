@@ -66,6 +66,26 @@ test("設定：保存された値を表示し、pack のときだけ問題デー
   assert.match(pack, /問題データの取込み/);
 });
 
+test("統計：解答が無いうちは合格の判定を出さず、あれば基準ごとに ◯/✕ と分野別の正答率を出す", () => {
+  const cfg = { appId: "tpl", passRule: { total: 0.5, strong: { rate: 0.7, min: 3 }, zeroMax: 2 } };
+  const empty = renderScreen("Stats", { config: cfg, data, store: store(), today });
+  assert.match(empty, /まだ解答がありません/);
+  assert.doesNotMatch(empty, /達成|未達/);
+  const cards = {
+    "2019A-04": card("2026-12-11", 3, [[20261209, 1, 2, 0]]),
+    "2019A-28": card("2026-12-11", 1, [[20261209, 0, 2, 0], [20261209, 1, 2, 1]]),
+  };
+  const html = renderScreen("Stats", { config: cfg, data, store: store(cards, { 20261209: 2 }), today });
+  assert.match(html, /◯ 達成<\/span>全体の正答率 50%/); // 再出題の正解は数えない
+  assert.match(html, /✕ 未達<\/span>正答率 70% 以上の分野 0/); // サンプルの分野は1つ（テクノロジ系 50%）
+  assert.match(html, /テクノロジ系<\/span>/);
+  assert.match(html, /50%（1\/2）/);
+  assert.match(html, /class="cell warn"[^>]*>1 ⚠/); // 自信あり×誤答
+  assert.match(html, /問題の状態（6問）/);
+  // passRule の無い試験では判定の節を出さない
+  assert.doesNotMatch(renderScreen("Stats", { config: { appId: "tpl" }, data, store: store(cards), today }), /合格の見込み/);
+});
+
 test("見直し（review）は正誤の判定を出さず、正解と解説を出す", () => {
   const q = questions.find((x) => x.id === "2019A-30");
   const html = renderQuestion({ ...questionProps(q, { revealed: true }), review: true });

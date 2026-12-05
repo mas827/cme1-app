@@ -23,7 +23,8 @@ export async function loadRenderer() {
     import { List } from "./src/core/ui/screens/List.jsx";
     import { Result } from "./src/core/ui/screens/Result.jsx";
     import { Settings } from "./src/core/ui/screens/Settings.jsx";
-    const SCREENS = { Home, List, Result, Settings };
+    import { Stats } from "./src/core/ui/screens/Stats.jsx";
+    const SCREENS = { Home, List, Result, Settings, Stats };
     export function renderScreen(name, props) { return renderToStaticMarkup(createElement(SCREENS[name], props)); }
   `;
   const result = await esbuild.build({
