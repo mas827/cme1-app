@@ -31,6 +31,7 @@ export function sourceText(s) {
  *   selected（元の添字 | null）, confidence, revealed, skipped
  *   hideChoices, choicesShown（「選択肢を隠す」設定のとき・L2）
  *   review（一覧からの見直し：正誤の判定を出さず、正解と解説だけ見せる）
+ *   mock（模試の本番：自信度・わからないのボタンを出さず、選び直せる）
  *   resolveSrc(src) → URL、onFigure({key, src（解決済み）, alt})
  *   onSelect(orig), onConfidence(cf), onSkip(), onShowChoices(), onNext()
  */
@@ -61,7 +62,7 @@ export function QuestionView(props) {
         <View q={q} order={order} selected={selected} revealed={revealed} labels={labels} ctx={ctx} onSelect={revealed ? undefined : props.onSelect} />
       )}
 
-      {!revealed && !choicesHidden && (
+      {!revealed && !choicesHidden && !props.mock && (
         <div className="qv-actions">
           {selected != null ? (
             <div className="qv-conf" role="group" aria-label="自信は？">

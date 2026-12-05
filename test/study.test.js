@@ -97,6 +97,26 @@ test("用語：復習・未着手の数と始めるボタン、用語が無け�
   assert.match(renderScreen("Glossary", { data: { ...data, glossary: [] }, store: st, today }), /用語のデータがまだありません/);
 });
 
+test("模試：配分の合計・中断中の案内・これまでの結果（合格圏の判定）", async () => {
+  const { byGroupOf } = await loadRenderer();
+  const cats = { groups: [{ id: "g1" }, { id: "g2" }], categories: [{ id: "a", group: "g1" }, { id: "b", group: "g1" }, { id: "c", group: "g2" }] };
+  assert.deepEqual(byGroupOf({ a: [2, 1], b: [3, 3], c: [1, 0] }, cats), { g1: [5, 4], g2: [1, 0] });
+  const cfg = { appId: "tpl", mock: { minutes: 30, blueprint: [["database", 2], ["network", 1]] }, passRule: { total: 0.5, strong: { rate: 0.7, min: 1 }, zeroMax: 0 } };
+  const run = { runId: "r1", finishedAt: "2026-12-05T10:00:00Z", startedAt: "2026-12-05T09:30:00Z", elapsedMs: 600000, total: 3, correct: 2, byCat: { database: [2, 2], network: [1, 0] }, ids: ["2019A-28", "2018H-30", "2019A-30"], answers: [1, 2, 0], hashes: ["", "", ""], corrects: "110" };
+  const st = { ...store(), mockRuns: [run], mockProgress: { ids: ["a", "b", "c"], answers: [0, null, null], elapsedMs: 60000 } };
+  const home = renderScreen("MockHome", { config: cfg, data, store: st });
+  assert.match(home, /3 問・30 分/);
+  assert.match(home, /中断中の模試があります（1 \/ 3 問解答・残り 29:00）/);
+  assert.match(home, /2026-12-05/);
+  assert.match(home, /未達/); // サンプルの分野は1グループ（テクノロジ系）にまとまり 2/3＝67%。7割に届かないので未達
+  assert.match(renderScreen("MockHome", { config: { appId: "tpl" }, data, store: st }), /模試の設定がありません/);
+  const res = renderScreen("MockRun", { config: cfg, data, store: st, runId: "r1", labels: "kana" });
+  assert.match(res, /2 \/ 3 問正解（67%）/);
+  assert.match(res, /10:00 かかりました/);
+  assert.equal((res.match(/<button type="button" class="ok"/g) ?? []).length, 2); // 見直しの正解のマス
+  assert.match(renderScreen("MockRun", { config: cfg, data, store: st, runId: "none", labels: "kana" }), /見つかりません/);
+});
+
 test("見直し（review）は正誤の判定を出さず、正解と解説を出す", () => {
   const q = questions.find((x) => x.id === "2019A-30");
   const html = renderQuestion({ ...questionProps(q, { revealed: true }), review: true });
