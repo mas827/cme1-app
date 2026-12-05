@@ -8,6 +8,7 @@ import { List } from "./screens/List.jsx";
 import { PackImport } from "./screens/PackImport.jsx";
 import { Quiz } from "./screens/Quiz.jsx";
 import { Result } from "./screens/Result.jsx";
+import { Settings } from "./screens/Settings.jsx";
 import { Setup } from "./screens/Setup.jsx";
 import { useDataset } from "./useDataset.js";
 import { useStore } from "./useStore.js";
@@ -31,6 +32,13 @@ export function CoreApp({ config }) {
   const busy = !!session; // 出題中（セッションがある間は、ハッシュが変わっても出題画面を保つ）
   const lastPath = useRef(route.path);
   const reverting = useRef(false);
+
+  // テーマ（設計書 §7.3）：端末に合わせる以外はルート要素に data-theme を付ける
+  useEffect(() => {
+    const t = store.settings.theme;
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+  }, [store.settings.theme]);
 
   // 新しい版の通知（#7 の register-sw.js）。出題中は出さない
   useEffect(() => {
@@ -90,8 +98,8 @@ export function CoreApp({ config }) {
   else if (top === "result") screen = <Result result={result} />;
   else if (top === "list") screen = <List data={data} store={store} today={today} params={route.params} />;
   else if (top === "q" && arg) screen = <Detail data={data} id={arg} labels={labels} />;
-  else if (top === "settings" && config.dataSource === "pack") screen = <PackImport config={config} meta={data.packMeta} onImported={data.reload} />;
-  else if (["mock", "glossary", "stats", "settings"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
+  else if (top === "settings") screen = <Settings config={config} store={store} data={data} today={today} />;
+  else if (["mock", "glossary", "stats"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
   else screen = <Home data={data} store={store} today={today} />;
 
   return (

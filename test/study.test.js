@@ -54,6 +54,18 @@ test("結果：初回の正答数と打ち切り", () => {
   assert.doesNotMatch(renderScreen("Result", { result: { firstCorrect: 1, firstTotal: 1, cutRetry: 0, cutUnseen: 0 } }), /時間になった/);
 });
 
+test("設定：保存された値を表示し、pack のときだけ問題データの取込みを出す", () => {
+  const st = { ...store({}, {}, { examDate: "2027-11-26", theme: "dark", hideChoices: true }), storage: { getItem: () => null }, appId: "tpl" };
+  const html = renderScreen("Settings", { config: { appId: "tpl", title: "T", dataSource: "bundled" }, store: st, data, today });
+  assert.match(html, /value="2027-11-26"/);
+  assert.match(html, /<option value="dark" selected="">ダーク<\/option>/);
+  assert.match(html, /type="checkbox" checked=""/);
+  assert.match(html, /書き出す/);
+  assert.doesNotMatch(html, /問題データの取込み/);
+  const pack = renderScreen("Settings", { config: { appId: "tpl", title: "T", dataSource: "pack" }, store: st, data, today });
+  assert.match(pack, /問題データの取込み/);
+});
+
 test("見直し（review）は正誤の判定を出さず、正解と解説を出す", () => {
   const q = questions.find((x) => x.id === "2019A-30");
   const html = renderQuestion({ ...questionProps(q, { revealed: true }), review: true });

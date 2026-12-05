@@ -51,6 +51,8 @@ test("不正なファイルを拒否する（形・型・範囲・app・format�
   bad.push(card({ log: [[20261201, 1, 3, 0]] }));
   bad.push(card({ log: [[20261201, 1, 2]] }));
   bad.push({ ...base(), stores: { "cme1-srs-v1": { "<img src=x>": goodCard } } });
+  bad.push({ ...base(), stores: { "cme1-srs-v1": JSON.parse('{"__proto__": ' + JSON.stringify(goodCard) + "}") } });
+  bad.push({ ...base(), stores: { "cme1-srs-v1": { constructor: goodCard } } });
   bad.push({ ...base(), stores: { "cme1-daily-v1": { "2026-12-01": 3 } } });
   bad.push({ ...base(), stores: { "cme1-settings-v1": { theme: "neon" } } });
   bad.push({ ...base(), stores: { "cme1-mock-v1": { runs: [{ runId: "r", ids: ["C01-01"], total: 1, correct: 2, corrects: "1", byCat: {} }] } } });
