@@ -15,7 +15,7 @@ export function Result({ result }) {
           休憩しましょう。
         </p>
       )}
-      <button type="button" className="btn btn-primary btn-wide" onClick={() => navigate("/study")}>ホームへ</button>
+      <button type="button" className="btn btn-primary btn-wide" onClick={() => navigate(result.kind === "glossary" ? "/glossary" : "/study")}>ホームへ</button>
     </section>
   );
 }

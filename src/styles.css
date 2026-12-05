@@ -178,3 +178,9 @@ button { font: inherit; color: inherit; }
 .matrix .cell.warn { color: var(--ng); font-weight: 700; }
 .status-list { list-style: none; padding: 0; margin: 0; }
 .status-list .list-row { grid-template-columns: 1fr auto; }
+
+/* --- 用語（設計書 §7.5） --- */
+.glossary .note { color: var(--muted); font-size: 0.85rem; }
+.glossary h3 { font-size: 1rem; margin: 16px 0 4px; }
+.glossary-detail { padding: 4px 0 12px; border-bottom: 1px solid var(--border); }
+.glossary-detail p { margin: 4px 0; }
