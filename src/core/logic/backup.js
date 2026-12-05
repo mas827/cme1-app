@@ -25,6 +25,8 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isInteger(v) && v >= min && v <= max;
 const isYmdNum = (v) => isInt(v, 19000101, 29991231) && isDateString(`${String(v).slice(0, 4)}-${String(v).slice(4, 6)}-${String(v).slice(6, 8)}`);
 const ID_RE = /^[0-9A-Za-z_-]{1,40}$/;
+// オブジェクトのキーとして引くと prototype に当たる名前は、カードの ID に使わせない
+const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf"]);
 
 function checkCard(c) {
   if (!isObj(c) || !isObj(c.s) || !schedulerNames().includes(c.sch)) return "Card の形が違います";
@@ -46,7 +48,7 @@ function checkCards(v) {
   const entries = Object.entries(v);
   if (entries.length > LIMITS.cards) return "件数が多すぎます";
   for (const [id, c] of entries) {
-    if (!ID_RE.test(id)) return `ID の形が違います: ${id.slice(0, 40)}`;
+    if (!ID_RE.test(id) || RESERVED_IDS.has(id)) return `ID の形が違います: ${id.slice(0, 40)}`;
     const e = checkCard(c);
     if (e) return `${id}: ${e}`;
   }
@@ -65,7 +67,7 @@ function checkMock(v) {
   if (!isObj(v) || !Array.isArray(v.runs) || v.runs.length > LIMITS.runs) return "形が違います";
   for (const r of v.runs) {
     if (!isObj(r) || typeof r.runId !== "string" || !Array.isArray(r.ids) || r.ids.length > LIMITS.runIds) return "模試の結果の形が違います";
-    if (!r.ids.every((id) => typeof id === "string" && ID_RE.test(id))) return "模試の結果の ID が違います";
+    if (!r.ids.every((id) => typeof id === "string" && ID_RE.test(id) && !RESERVED_IDS.has(id))) return "模試の結果の ID が違います";
     if (!isInt(r.total, 0, LIMITS.runIds) || !isInt(r.correct, 0, r.total) || typeof r.corrects !== "string" || !/^[01]*$/.test(r.corrects)) return "模試の結果の値が違います";
     if (!isObj(r.byCat) || !Object.values(r.byCat).every((x) => Array.isArray(x) && x.length === 2 && isInt(x[0]) && isInt(x[1], 0, x[0]))) return "模試の分野別の値が違います";
   }

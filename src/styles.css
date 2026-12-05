@@ -8,8 +8,9 @@
   color-scheme: light dark;
 }
 
+/* ダーク：端末の設定がダークで、アプリの設定が「ライト」でないとき／アプリの設定が「ダーク」のとき（設計書 §7.3・§7.6） */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0d1117;
     --fg: #e6edf3;
     --muted: #9198a1;
@@ -17,6 +18,15 @@
     --border: #3d444d;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --muted: #9198a1;
+  --accent: #4493f8;
+  --border: #3d444d;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -40,8 +50,9 @@ h1 { font-size: 1.25rem; margin: 0 0 12px; }
 /* --- 出題画面（設計書 §7.2） --- */
 :root { --ok: #1a7f37; --ng: #cf222e; --surface: #f6f8fa; --sel: #ddf4ff; }
 @media (prefers-color-scheme: dark) {
-  :root { --ok: #3fb950; --ng: #f85149; --surface: #161b22; --sel: #0c2d6b; }
+  :root:not([data-theme="light"]) { --ok: #3fb950; --ng: #f85149; --surface: #161b22; --sel: #0c2d6b; }
 }
+:root[data-theme="dark"] { --ok: #3fb950; --ng: #f85149; --surface: #161b22; --sel: #0c2d6b; }
 .app { max-width: 480px; }
 button { font: inherit; color: inherit; }
 .btn { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 10px 14px; min-height: 44px; }
@@ -135,3 +146,12 @@ button { font: inherit; color: inherit; }
 .list-text { color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .result-score { font-size: 1.4rem; font-weight: 700; }
 .placeholder { color: var(--muted); }
+
+/* --- 設定（設計書 §7.3） --- */
+.settings section { border-top: 1px solid var(--border); padding: 12px 0; }
+.settings h3 { font-size: 1rem; margin: 0 0 8px; }
+.settings label.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+.settings input[type="date"], .settings input[type="number"], .settings select { min-height: 40px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; font: inherit; }
+.settings input[type="number"] { width: 5em; }
+.settings .note { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
+.settings .btns { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -82,5 +82,5 @@ export function useStore(config) {
     [k, persist]
   );
 
-  return { cards: state.cards, daily: state.daily, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
+  return { storage, appId: config.appId, cards: state.cards, daily: state.daily, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
 }
