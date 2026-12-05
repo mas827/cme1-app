@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "id": "G001",
+    "term": "CPU",
+    "reading": "シーピーユー",
+    "full": "Central Processing Unit",
+    "meaning": "命令を読み出して解読し、演算や制御を行うコンピュータの中心の装置。",
+    "tips": "「中央で処理する装置」と訳すと覚えやすい。",
+    "category": "it",
+    "freq": 3
+  },
+  {
+    "id": "G002",
+    "term": "キャッシュメモリ",
+    "reading": "キャッシュメモリ",
+    "meaning": "処理装置と主記憶の速度差を埋めるため、よく使うデータの写しを置いておく小容量で高速な記憶装置。",
+    "category": "it",
+    "freq": 2
+  },
+  {
+    "id": "G003",
+    "term": "DNS",
+    "reading": "ディーエヌエス",
+    "full": "Domain Name System",
+    "meaning": "ドメイン名とIPアドレスの対応を管理し、名前からアドレスを調べられるようにする仕組み。",
+    "tips": "ネットの電話帳。",
+    "category": "it",
+    "freq": 2
+  },
+  {
+    "id": "G004",
+    "term": "SQL",
+    "reading": "エスキューエル",
+    "meaning": "関係データベースに対して、データの定義・検索・更新を行うための言語。",
+    "category": "it",
+    "freq": 2
+  },
+  {
+    "id": "G005",
+    "term": "RAID",
+    "reading": "レイド",
+    "full": "Redundant Arrays of Independent Disks",
+    "meaning": "複数の記憶装置を組み合わせて、速度や信頼性を高める技術。",
+    "category": "it",
+    "freq": 1
+  }
+]

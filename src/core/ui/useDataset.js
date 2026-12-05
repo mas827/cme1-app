@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadPack } from "./packStore.js";
 
-function ready(questions, tf, stems, categories, extra = {}) {
+function ready(questions, tf, stems, categories, glossary, extra = {}) {
   const all = [...questions, ...tf];
   if (!all.length) return { status: "no-data" };
-  return { status: "ready", questions: all, byId: new Map(all.map((q) => [q.id, q])), stems, categories, resolveSrc: (s) => s, ...extra };
+  return { status: "ready", questions: all, byId: new Map(all.map((q) => [q.id, q])), stems, categories, glossary: glossary ?? [], resolveSrc: (s) => s, ...extra };
 }
 
 function loadBundled() {
@@ -16,9 +16,9 @@ function loadBundled() {
     fetch(`data/${f}`)
       .then((r) => (r.ok ? r.json() : optional && r.status === 404 ? [] : Promise.reject(new Error(`${f}: HTTP ${r.status}`))))
       .catch((e) => (optional && e instanceof TypeError ? [] : Promise.reject(e)));
-  return Promise.all([get("questions.json"), get("derived/tf.json", true), get("stems.json", true), get("categories.json")]).then(([questions, tf, stems, categories]) => {
+  return Promise.all([get("questions.json"), get("derived/tf.json", true), get("stems.json", true), get("categories.json"), get("glossary.json", true)]).then(([questions, tf, stems, categories, glossary]) => {
     if (!Array.isArray(questions) || !Array.isArray(tf)) throw new Error("questions.json が配列ではありません");
-    return ready(questions, tf, stems, categories);
+    return ready(questions, tf, stems, categories, Array.isArray(glossary) ? glossary : []);
   });
 }
 
@@ -29,7 +29,7 @@ async function loadFromPack(appId) {
   const urls = new Map([...pack.images].map(([src, blob]) => [src, URL.createObjectURL(blob)]));
   const d = pack.data;
   const revoke = () => urls.forEach((u) => URL.revokeObjectURL(u));
-  const s = ready(d.questions, d.tf, d.stems, d.categories, { resolveSrc: (src) => urls.get(src) ?? "", packMeta: pack.meta, revoke });
+  const s = ready(d.questions, d.tf, d.stems, d.categories, d.glossary, { resolveSrc: (src) => urls.get(src) ?? "", packMeta: pack.meta, revoke });
   if (s.status !== "ready") revoke(); // 空のパックなら作った URL はすぐ解放する
   return s;
 }

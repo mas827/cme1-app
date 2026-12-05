@@ -33,7 +33,7 @@ export function useStore(config) {
   const [state, setStateRaw] = useState(() => {
     migrate(storage, config.appId);
     const stored = sanitizeSettings(load(storage, k.settings, {})); // 壊れた設定は捨てて既定値で動く
-    return { cards: load(storage, k.srs, {}), daily: load(storage, k.daily, {}), settings: stored.value ?? {} };
+    return { cards: load(storage, k.srs, {}), glossaryCards: load(storage, k.glossary, {}), daily: load(storage, k.daily, {}), settings: stored.value ?? {} };
   });
   // 保存は React の更新関数の外で行う（更新関数は純粋に保つ）。最新の値は ref から読む
   const stateRef = useRef(state);
@@ -58,15 +58,16 @@ export function useStore(config) {
     [storage]
   );
 
-  /** 1回の解答を記録する（再出題は記録だけ。設計書 §6.2） */
+  /** 1回の解答を記録する（再出題は記録だけ。設計書 §6.2）。kind が "glossary" なら用語の記録（§7.5。問題とは別のキー） */
   const recordAnswer = useCallback(
-    (qid, { today, correct, confidence, retry }) => {
+    (qid, { today, correct, confidence, retry, kind = "question" }) => {
       const s = stateRef.current;
-      const card = applyAnswer(s.cards[qid], { today, examDate: settings.examDate, correct, confidence, retry });
-      const cards = { ...s.cards, [qid]: card };
+      const field = kind === "glossary" ? "glossaryCards" : "cards";
+      const card = applyAnswer(s[field][qid], { today, examDate: settings.examDate, correct, confidence, retry });
+      const next = { ...s[field], [qid]: card };
       const daily = bumpDaily(s.daily, today);
-      setState({ ...s, cards, daily });
-      persist(k.srs, cards);
+      setState({ ...s, [field]: next, daily });
+      persist(kind === "glossary" ? k.glossary : k.srs, next);
       persist(k.daily, daily);
     },
     [k, persist, settings.examDate]
@@ -82,5 +83,5 @@ export function useStore(config) {
     [k, persist]
   );
 
-  return { storage, appId: config.appId, cards: state.cards, daily: state.daily, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
+  return { storage, appId: config.appId, cards: state.cards, glossaryCards: state.glossaryCards, daily: state.daily, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
 }

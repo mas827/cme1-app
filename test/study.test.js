@@ -86,6 +86,17 @@ test("統計：解答が無いうちは合格の判定を出さず、あれば�
   assert.doesNotMatch(renderScreen("Stats", { config: { appId: "tpl" }, data, store: store(cards), today }), /合格の見込み/);
 });
 
+test("用語：復習・未着手の数と始めるボタン、用語が無ければ案内", () => {
+  const glossary = JSON.parse(readFileSync(path.join(ROOT, "data/glossary.json"), "utf8"));
+  const d = { ...data, glossary };
+  const st = { ...store(), glossaryCards: { G001: card("2026-12-09", 1, [[20261208, 0, 1, 0]]) } };
+  const html = renderScreen("Glossary", { data: d, store: st, today });
+  assert.match(html, /<dt>復習<\/dt><dd>1<\/dd>/);
+  assert.match(html, /<dt>未着手<\/dt><dd>4<\/dd>/);
+  assert.match(html, /5 語を始める/);
+  assert.match(renderScreen("Glossary", { data: { ...data, glossary: [] }, store: st, today }), /用語のデータがまだありません/);
+});
+
 test("見直し（review）は正誤の判定を出さず、正解と解説を出す", () => {
   const q = questions.find((x) => x.id === "2019A-30");
   const html = renderQuestion({ ...questionProps(q, { revealed: true }), review: true });

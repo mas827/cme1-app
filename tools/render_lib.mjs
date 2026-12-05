@@ -24,7 +24,8 @@ export async function loadRenderer() {
     import { Result } from "./src/core/ui/screens/Result.jsx";
     import { Settings } from "./src/core/ui/screens/Settings.jsx";
     import { Stats } from "./src/core/ui/screens/Stats.jsx";
-    const SCREENS = { Home, List, Result, Settings, Stats };
+    import { Glossary } from "./src/core/ui/screens/Glossary.jsx";
+    const SCREENS = { Home, List, Result, Settings, Stats, Glossary };
     export function renderScreen(name, props) { return renderToStaticMarkup(createElement(SCREENS[name], props)); }
   `;
   const result = await esbuild.build({
