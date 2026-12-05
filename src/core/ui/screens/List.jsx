@@ -1,5 +1,5 @@
 // 問題一覧（要件 F6）：分野と状態（未着手・苦手・期限切れ・習得・学習中）で絞り込む
-import { cardStatus } from "../../logic/stats.js";
+import { cardStatus, confidenceMatrix, STATS_DAYS } from "../../logic/stats.js";
 import { navigate } from "../router.js";
 
 const STATUS = { new: "未着手", weak: "苦手", due: "期限切れ", mastered: "習得", learning: "学習中" };
@@ -10,9 +10,11 @@ export function List({ data, store, today, params }) {
   const status = params.status ?? "";
   const setCat = (v) => navigate("/list", { cat: v, status }, { replace: true });
   const setStatus = (v) => navigate("/list", { cat, status: v }, { replace: true });
+  // 統計の「自信度×正誤」のマスから来たとき（cf=自信度, ok=正誤）は、そのマスの問題だけ
+  const cell = params.cf != null && params.ok != null ? new Set(confidenceMatrix(store.cards, today, STATS_DAYS).cells[params.cf]?.[params.ok] ?? []) : null;
   const rows = data.questions
     .map((q) => ({ q, st: cardStatus(store.cards[q.id], today) }))
-    .filter(({ q, st }) => (!cat || q.category === cat) && (!status || st === status));
+    .filter(({ q, st }) => (!cat || q.category === cat) && (!status || st === status) && (!cell || cell.has(q.id)));
   return (
     <section className="list">
       <div className="list-filters">
@@ -25,7 +27,7 @@ export function List({ data, store, today, params }) {
           {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
-      <p className="list-count">{rows.length} 問</p>
+      <p className="list-count">{rows.length} 問{cell ? `（自信度×正誤のマスから）` : ""}</p>
       <ul className="list-rows">
         {rows.map(({ q, st }) => (
           <li key={q.id}>
