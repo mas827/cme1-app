@@ -6,6 +6,9 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { assertPortFree } from "./cdp.mjs";
+
+await assertPortFree(9335);
 const dist = path.resolve(process.argv[2] ?? "dist");
 const appId = JSON.parse(readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "../../exam.config.json"), "utf8")).appId;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };

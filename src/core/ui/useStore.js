@@ -33,7 +33,14 @@ export function useStore(config) {
   const [state, setStateRaw] = useState(() => {
     migrate(storage, config.appId);
     const stored = sanitizeSettings(load(storage, k.settings, {})); // 壊れた設定は捨てて既定値で動く
-    return { cards: load(storage, k.srs, {}), glossaryCards: load(storage, k.glossary, {}), daily: load(storage, k.daily, {}), settings: stored.value ?? {} };
+    return {
+      cards: load(storage, k.srs, {}),
+      glossaryCards: load(storage, k.glossary, {}),
+      daily: load(storage, k.daily, {}),
+      settings: stored.value ?? {},
+      mock: load(storage, k.mock, { runs: [] }),
+      mockProgress: load(storage, k["mock-progress"], null),
+    };
   });
   // 保存は React の更新関数の外で行う（更新関数は純粋に保つ）。最新の値は ref から読む
   const stateRef = useRef(state);
@@ -73,6 +80,32 @@ export function useStore(config) {
     [k, persist, settings.examDate]
   );
 
+  // 模試（設計書 §6.3）：中断中の保存・結果の追加。SRS には書かない。連続日数には数える
+  const MOCK_RUNS_MAX = 50;
+  const saveMockProgress = useCallback(
+    (p) => {
+      setState({ ...stateRef.current, mockProgress: p });
+      persist(k["mock-progress"], p);
+    },
+    [k, persist]
+  );
+  const clearMockProgress = useCallback(() => {
+    setState({ ...stateRef.current, mockProgress: null });
+    storage.removeItem(k["mock-progress"]);
+  }, [k, storage]);
+  const addMockRun = useCallback(
+    (run, today, answered) => {
+      const s = stateRef.current;
+      const mock = { runs: [run, ...(s.mock?.runs ?? [])].slice(0, MOCK_RUNS_MAX) };
+      const daily = answered > 0 ? bumpDaily(s.daily, today, answered) : s.daily;
+      setState({ ...s, mock, daily, mockProgress: null });
+      persist(k.mock, mock);
+      persist(k.daily, daily);
+      storage.removeItem(k["mock-progress"]);
+    },
+    [k, persist, storage]
+  );
+
   const updateSettings = useCallback(
     (patch) => {
       const s = stateRef.current;
@@ -83,5 +116,6 @@ export function useStore(config) {
     [k, persist]
   );
 
-  return { storage, appId: config.appId, cards: state.cards, glossaryCards: state.glossaryCards, daily: state.daily, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
+  return { storage, appId: config.appId, cards: state.cards, glossaryCards: state.glossaryCards, daily: state.daily,
+    mockRuns: state.mock?.runs ?? [], mockProgress: state.mockProgress, saveMockProgress, clearMockProgress, addMockRun, settings, saveError, clearSaveError: () => setSaveError(null), recordAnswer, updateSettings };
 }

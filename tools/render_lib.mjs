@@ -25,7 +25,9 @@ export async function loadRenderer() {
     import { Settings } from "./src/core/ui/screens/Settings.jsx";
     import { Stats } from "./src/core/ui/screens/Stats.jsx";
     import { Glossary } from "./src/core/ui/screens/Glossary.jsx";
-    const SCREENS = { Home, List, Result, Settings, Stats, Glossary };
+    import { MockHome, MockRun } from "./src/core/ui/screens/Mock.jsx";
+    export { byGroupOf } from "./src/core/ui/screens/Mock.jsx";
+    const SCREENS = { Home, List, Result, Settings, Stats, Glossary, MockHome, MockRun };
     export function renderScreen(name, props) { return renderToStaticMarkup(createElement(SCREENS[name], props)); }
   `;
   const result = await esbuild.build({

@@ -116,6 +116,21 @@ export function Stats({ config, data, store, today }) {
         <p className="note">「自信あり×誤答」は思い込みの印です。押すと問題の一覧へ。わからない（スキップ）{matrix.skipped}回。</p>
       </section>
 
+      {store.mockRuns?.length > 0 && (
+        <section aria-label="模試の推移">
+          <h3>模試の推移（直近5回）</h3>
+          <div className="bars">
+            {store.mockRuns.slice(0, 5).map((r) => (
+              <div key={r.runId} className="bar-row" title={`${r.finishedAt.slice(0, 10)}：${r.correct}/${r.total}`}>
+                <span className="bar-label">{r.finishedAt.slice(5, 10).replace("-", "/")}</span>
+                <span className="bar-track"><span className="bar" style={{ width: `${(r.correct / Math.max(1, r.total)) * 100}%` }} /></span>
+                <span className="bar-value">{pct(r.correct / Math.max(1, r.total))}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section aria-label="問題の状態">
         <h3>問題の状態（{data.questions.length}問）</h3>
         <ul className="status-list">

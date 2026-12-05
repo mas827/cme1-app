@@ -7,6 +7,7 @@ import { Detail } from "./screens/Detail.jsx";
 import { Glossary, glossaryCategoryLabel } from "./screens/Glossary.jsx";
 import { Home } from "./screens/Home.jsx";
 import { List } from "./screens/List.jsx";
+import { MockExam, MockHome, MockRun } from "./screens/Mock.jsx";
 import { PackImport } from "./screens/PackImport.jsx";
 import { Quiz } from "./screens/Quiz.jsx";
 import { Result } from "./screens/Result.jsx";
@@ -32,7 +33,9 @@ export function CoreApp({ config }) {
   const [result, setResult] = useState(null);
   const [update, setUpdate] = useState(() => (typeof window !== "undefined" ? window.__appUpdate ?? null : null));
   const today = todayOf();
-  const busy = !!session; // 出題中（セッションがある間は、ハッシュが変わっても出題画面を保つ）
+  const [top0, arg0] = route.parts;
+  const busy = !!session || (top0 === "mock" && arg0 === "exam"); // 模試の本番もタブを隠す（途中で離れても再開できるので確認は出さない）
+  // 出題中（セッションがある間は、ハッシュが変わっても出題画面を保つ）
   // 用語のセッションは、開始時に各用語を4択の問題にしておく（選択肢はセッションの間は固定）。
   // 途中でデータを取り込み直して消えた用語は飛ばす
   const glossaryQs = useMemo(() => {
@@ -124,7 +127,10 @@ export function CoreApp({ config }) {
   else if (top === "settings") screen = <Settings config={config} store={store} data={data} today={today} />;
   else if (top === "stats") screen = <Stats config={config} data={data} store={store} today={today} />;
   else if (top === "glossary" && config.glossary?.enabled) screen = <Glossary data={data} store={store} today={today} onStart={(s) => { setResult(null); setSession(s); }} />;
-  else if (["mock", "glossary"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
+  else if (top === "mock" && arg === "exam") screen = <MockExam config={config} data={data} store={store} today={today} labels={labels} />;
+  else if (top === "mock" && arg === "run" && route.parts[2]) screen = <MockRun config={config} data={data} store={store} runId={route.parts[2]} index={route.parts[3]} labels={labels} />;
+  else if (top === "mock") screen = <MockHome config={config} data={data} store={store} />;
+  else if (["glossary"].includes(top)) screen = <p className="placeholder">この画面は準備中です（設計書 §14.1 #6）。</p>;
   else screen = <Home data={data} store={store} today={today} />;
 
   return (

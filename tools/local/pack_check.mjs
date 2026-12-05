@@ -7,6 +7,9 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { assertPortFree } from "./cdp.mjs";
+
+await assertPortFree(9336);
 
 const [distArg, packArg, figId] = process.argv.slice(2);
 if (!distArg || !packArg) {

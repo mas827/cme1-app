@@ -184,3 +184,18 @@ button { font: inherit; color: inherit; }
 .glossary h3 { font-size: 1rem; margin: 16px 0 4px; }
 .glossary-detail { padding: 4px 0 12px; border-bottom: 1px solid var(--border); }
 .glossary-detail p { margin: 4px 0; }
+
+/* --- 模試（設計書 §6.3） --- */
+.mock .note, .mock-run .note, .mock-exam .note { color: var(--muted); font-size: 0.85rem; }
+.mock h3, .mock-run h3 { font-size: 1rem; margin: 16px 0 6px; }
+.mock-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.mock-bar span { flex: 1; }
+.mock-grid { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.mock-grid button { width: 100%; min-height: 40px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.mock-grid button.done { background: var(--sel); }
+.mock-grid button.cur { border-color: var(--accent); border-width: 2px; }
+.mock-grid.review button { display: grid; gap: 0; line-height: 1.2; padding: 2px 0; }
+.mock-grid.review button.ok span { color: var(--ok); }
+.mock-grid.review button.ng span { color: var(--ng); }
+.mock-nav { display: flex; gap: 8px; margin: 12px 0; }
+.mock-nav .btn { flex: 1; }
