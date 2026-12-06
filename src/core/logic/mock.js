@@ -1,4 +1,5 @@
 // 模試（要件 L17・F8・設計書 §6.3）
+import { identityOrder, isCorrectAnswer } from "./answer.js";
 import { choicesHash } from "./hash.js";
 import { dupKey } from "./normalize.js";
 import { shuffle } from "./shuffle.js";
@@ -61,7 +62,7 @@ export function recentMockIds(runs, n = 3) {
 }
 
 /**
- * 採点。answers[i] は元の添字か null（未解答・無効）
+ * 採点。answers[i] は解答（choice は元の添字、multi は添字の配列、numeric は数値）か null（未解答・無効）
  * corrects で結果を固定し、後でデータの answer を直しても過去の点数は変わらない
  */
 export function gradeMock(questionsById, ids, answers) {
@@ -70,7 +71,7 @@ export function gradeMock(questionsById, ids, answers) {
   let corrects = "";
   ids.forEach((id, i) => {
     const q = questionsById.get(id);
-    const ok = !!q && answers[i] != null && answers[i] === q.answer;
+    const ok = !!q && isCorrectAnswer(q, answers[i]);
     const cat = q?.category ?? "_missing";
     byCat[cat] ??= [0, 0];
     byCat[cat][0]++;
@@ -97,7 +98,7 @@ export function hydrateProgress(progress, questionsById) {
     if (!valid) {
       modified.push(id);
       answers[i] = null;
-      if (q) orders[i] = q.choices.map((_, k) => k);
+      if (q) orders[i] = identityOrder(q);
     }
   });
   const hashes = progress.ids.map((id, i) => {

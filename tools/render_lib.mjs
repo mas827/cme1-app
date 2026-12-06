@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
+import { identityOrder } from "../src/core/logic/answer.js";
 import { references } from "../src/core/logic/richtext.js";
 import { ROOT } from "./lib.mjs";
 
@@ -60,7 +61,7 @@ export function questionProps(q, { stems = [], labels = "kana", order, revealed 
     q,
     stem,
     labels,
-    order: order ?? q.choices.map((_, i) => i),
+    order: order ?? identityOrder(q),
     revealed,
     selected,
     confidence,
@@ -72,8 +73,9 @@ export function questionProps(q, { stems = [], labels = "kana", order, revealed 
 
 /** その状態の画面に出る文字列（解答前は本文・選択肢、解答後は解説と誤答の理由も） */
 export function displayedTexts(q, stem, revealed) {
-  const texts = [stem?.text, q.question, ...(q.choiceCols ?? []), ...q.choices.flat()];
-  if (revealed) texts.push(q.explanation?.lead, ...(q.explanation?.choices ?? []).filter((_, i) => i !== q.answer));
+  const texts = [stem?.text, q.question, ...(q.choiceCols ?? []), ...(q.choices ?? []).flat()];
+  // 解答後の理由：choice は正解以外、multi はすべての選択肢（numeric は lead だけ）
+  if (revealed) texts.push(q.explanation?.lead, ...(q.explanation?.choices ?? []).filter((_, i) => q.kind === "multi" || i !== q.answer));
   return texts.filter((t) => typeof t === "string");
 }
 

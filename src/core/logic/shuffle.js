@@ -24,6 +24,7 @@ export function shuffle(arr, rng = Math.random) {
 
 /** 表示位置 i に出す元の添字の配列。shuffle: false なら元の順 */
 export function choiceOrder(q, rng = Math.random) {
+  if (!Array.isArray(q.choices)) return []; // 数値入力などは選択肢が無い
   const idx = q.choices.map((_, i) => i);
   return q.shuffle === false ? idx : shuffle(idx, rng);
 }

@@ -1,9 +1,11 @@
 // 出題形式：多肢選択（要件 B3・F2）。組合せ（choiceCols）は列見出しつきの表で、各行が選択肢ボタン（設計書 §7.2）
+import { isCorrectAnswer } from "../logic/answer.js";
 import { labelOf } from "../logic/labels.js";
 import { choiceLabel, RichText } from "../ui/RichText.jsx";
 
 export const choice = {
-  isCorrect: (q, response) => response === q.answer,
+  isCorrect: isCorrectAnswer,
+  hasSelection: (selected) => selected != null,
   /** 正解の表示（「不正解（正解は ア）」の ア） */
   answerText: (q, ctx) => choiceLabel(q.answer, ctx),
   View: ChoiceView,
