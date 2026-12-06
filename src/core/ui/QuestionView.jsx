@@ -1,5 +1,6 @@
 // 出題画面の表示（設計書 §7.2）。props だけで描く（状態を持たない）ので、Node の SSR（render_check）でも同じ結果になる
 import { CONFIDENCE } from "../logic/grade.js";
+import { hasChoices } from "../logic/answer.js";
 import { kindOf } from "../kinds/index.js";
 import { RichText } from "./RichText.jsx";
 
@@ -42,7 +43,7 @@ export function QuestionView(props) {
   const ctx = { figures, resolveSrc: props.resolveSrc, labels, order, onFigure };
   const kind = kindOf(q);
   const { View, Reasons } = kind;
-  const choicesHidden = props.hideChoices && !props.choicesShown && !revealed;
+  const choicesHidden = props.hideChoices && hasChoices(q) && !props.choicesShown && !revealed;
   const correct = revealed && !skipped && kind.isCorrect(q, selected);
 
   return (
@@ -59,12 +60,13 @@ export function QuestionView(props) {
       {choicesHidden ? (
         <button type="button" className="btn btn-show" onClick={props.onShowChoices}>選択肢を表示</button>
       ) : (
-        <View q={q} order={order} selected={selected} revealed={revealed} labels={labels} ctx={ctx} onSelect={revealed ? undefined : props.onSelect} />
+        <View key={q.id} q={q} order={order} selected={selected} revealed={revealed} labels={labels} ctx={ctx} onSelect={revealed ? undefined : props.onSelect} />
       )}
 
+      {kind.instruction && !revealed && <p className="qv-instruction">{kind.instruction}</p>}
       {!revealed && !choicesHidden && !props.mock && (
         <div className="qv-actions">
-          {selected != null ? (
+          {kind.hasSelection(selected) ? (
             <div className="qv-conf" role="group" aria-label="自信は？">
               <span className="qv-conf-label">自信は？</span>
               {CONF_BUTTONS.map(([cf, label]) => (

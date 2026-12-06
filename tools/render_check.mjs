@@ -6,6 +6,7 @@
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { wrongResponse } from "../src/core/logic/answer.js";
 import { ID_RE } from "../src/core/logic/dataset.js";
 import { allQuestions, loadData, parseArgsOrExit } from "./lib.mjs";
 import { inspectHtml, loadRenderer, questionProps } from "./render_lib.mjs";
@@ -23,7 +24,7 @@ export async function smoke(ctx) {
   try {
     for (const q of questions) {
       const stem = stems.find((s) => s.id === q.stem);
-      const wrong = q.choices.findIndex((_, i) => i !== q.answer);
+      const wrong = wrongResponse(q);
       for (const opts of [{}, { revealed: true, selected: wrong, confidence: 1 }]) {
         try {
           const html = renderQuestion(questionProps(q, { stems, labels, ...opts }));
@@ -78,13 +79,14 @@ async function main(argv) {
     process.exit(1);
   }
   const order = opts.order ? opts.order.split(",").map(Number) : undefined;
-  if (order && (order.length !== q.choices.length || [...order].sort().some((v, i) => v !== i))) {
-    console.error(`--order は 0〜${q.choices.length - 1} の並べ替えにしてください`);
+  const n = q.choices?.length ?? 0;
+  if (order && (order.length !== n || [...order].sort((a, b) => a - b).some((v, i) => v !== i))) {
+    console.error(n ? `--order は 0〜${n - 1} の並べ替えにしてください` : "この問題には選択肢がありません");
     process.exit(2);
   }
   const { renderQuestion } = await loadRenderer();
   const revealed = flags.has("--revealed");
-  const wrong = q.choices.findIndex((_, i) => i !== q.answer);
+  const wrong = wrongResponse(q);
   console.log(renderQuestion(questionProps(q, { stems: ctx.data.stems ?? [], labels: ctx.config.labels, order, revealed, selected: revealed ? wrong : null, confidence: revealed ? 1 : null })));
 }
 

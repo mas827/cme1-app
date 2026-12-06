@@ -1,6 +1,7 @@
 // 公式の解答キーとの照合（設計書 §4.5）。answer_keys.json はパックにも配信にも入れない
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { isCorrectAnswer } from "../../src/core/logic/answer.js";
 import { indexOfLabel, LABEL_SETS } from "../../src/core/logic/labels.js";
 import { readJson } from "../lib.mjs";
 
@@ -27,6 +28,21 @@ export function checkAnswerKeys({ data, dir, config }) {
     const key = Object.hasOwn(keys, q.set) && Object.hasOwn(keys[q.set], rest) ? keys[q.set][rest] : undefined;
     if (key === undefined) {
       warnings.push(`${q.id}: 解答キーがありません`);
+      continue;
+    }
+    if (q.kind === "numeric") {
+      // 数値：キーは数値（または数値の文字列）。answer の許容幅に入るか
+      const v = typeof key === "number" ? key : Number(key);
+      if (!Number.isFinite(v)) errors.push(`${q.id}: 数値入力の解答キー「${key}」が数値ではありません`);
+      else if (!isCorrectAnswer(q, v)) errors.push(`${q.id}: answer（${q.answer?.value}）が解答キー「${key}」と違います`);
+      continue;
+    }
+    if (q.kind === "multi") {
+      // 複数選択：キーは記号の配列か「①・③」「①,③」のような区切り文字列。組が一致するか
+      const parts = Array.isArray(key) ? key : String(key).split(/[・,、\s]+/).filter(Boolean);
+      const idxs = parts.map((k) => indexOfLabel(k, labels));
+      if (idxs.some((i) => i < 0)) errors.push(`${q.id}: 解答キー「${parts.join("・")}」に labels（${labels}）に無い記号があります`);
+      else if (!isCorrectAnswer(q, idxs)) errors.push(`${q.id}: answer（${JSON.stringify(q.answer)}）が解答キー「${parts.join("・")}」と違います`);
       continue;
     }
     const idx = indexOfLabel(key, labels);

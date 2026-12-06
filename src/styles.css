@@ -199,3 +199,14 @@ button { font: inherit; color: inherit; }
 .mock-grid.review button.ng span { color: var(--ng); }
 .mock-nav { display: flex; gap: 8px; margin: 12px 0; }
 .mock-nav .btn { flex: 1; }
+
+/* --- 複数選択・数値入力（設計書 §3.3） --- */
+.qv-instruction { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.choice-box { min-width: 1.2em; }
+.choice.missed { border-style: dashed; }
+.numeric { margin: 12px 0; }
+.numeric-input { display: flex; gap: 8px; align-items: center; }
+.numeric-input input { flex: 1; min-height: 44px; font-size: 1.1rem; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; }
+.numeric-unit { color: var(--muted); }
+.numeric-result.correct { color: var(--ok); font-weight: 700; }
+.numeric-result.wrong { color: var(--ng); font-weight: 700; }
