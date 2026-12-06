@@ -191,8 +191,11 @@ const pickFigure = (f) => ({ key: f.key, src: f.src, alt: f.alt });
 const SOURCE_KEYS = ["exam", "session", "part", "no", "edition", "note"];
 /** 問題・正誤カードを決まった項目だけで組み立て直す。出典の文字の項目は文字列にそろえる */
 function pickQuestion(q) {
-  const out = pick(q, ["id", "set", "kind", "skill", "category", "stem", "question", "choiceCols", "choices", "shuffle", "answer", "tf", "tfContext", "from"]);
-  out.explanation = { lead: q.explanation.lead, choices: [...q.explanation.choices] };
+  const out = pick(q, ["id", "set", "kind", "skill", "category", "stem", "question", "choiceCols", "choices", "shuffle", "tf", "tfContext", "from"]);
+  // answer：数値入力は決まった項目だけ、複数選択は配列を写す（形は validateDataset が確かめ済み）
+  const a = q.answer;
+  out.answer = Array.isArray(a) ? [...a] : isObj(a) ? pick(a, ["value", "tol", "rtol", "unit"]) : a;
+  out.explanation = { lead: q.explanation.lead, ...(Array.isArray(q.explanation.choices) ? { choices: [...q.explanation.choices] } : {}) };
   if (q.figures) out.figures = q.figures.map(pickFigure);
   const s = q.source;
   out.source = { modified: s.modified === true };

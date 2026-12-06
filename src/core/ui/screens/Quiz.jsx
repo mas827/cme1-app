@@ -63,6 +63,7 @@ export function Quiz({ data, store, today, session, labels, onFinish, lookup, re
   return (
     <>
       <QuestionView
+        key={turn}
         q={q}
         stem={stem}
         order={order}

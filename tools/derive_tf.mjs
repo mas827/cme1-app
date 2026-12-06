@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 正誤カード data/derived/tf.json を作る（要件 E11・設計書 §4.1）。手で書かない
 // 元の問題に "tf": "true"（正しいものを選ぶ）か "false"（誤っているものを選ぶ）を付けると、選択肢ごとに1枚作る
+// 複数選択（kind "multi"・正しいものを全て選ぶ）は "tf": "true" だけ。正解の組に入る選択肢が「正しい」、理由は explanation.choices
 // 使い方：node tools/derive_tf.mjs [データのディレクトリ] [--config 設定ファイル] [--check]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -20,8 +21,11 @@ export function tfProblem(q) {
   if (!Array.isArray(q.choices) || !q.choices.every((c) => typeof c === "string" && c.trim() && !REF_RE.test(c))) return "選択肢は図・選択肢を参照しない文にしてください";
   const ex = q.explanation;
   if (!ex || typeof ex.lead !== "string" || !Array.isArray(ex.choices) || ex.choices.length !== q.choices.length) return "explanation の lead と choices（選択肢と同じ数）が必要です";
-  if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) return "answer が範囲外です";
-  const reasons = q.choices.map((_, i) => (i === q.answer ? ex.lead : ex.choices[i]));
+  const multi = q.kind === "multi";
+  if (multi && q.tf !== "true") return "複数選択の tf は \"true\" だけです";
+  const answers = multi ? q.answer : [q.answer];
+  if (!Array.isArray(answers) || !answers.length || !answers.every((a) => Number.isInteger(a) && a >= 0 && a < q.choices.length)) return "answer が範囲外です";
+  const reasons = q.choices.map((_, i) => (!multi && i === q.answer ? ex.lead : ex.choices[i]));
   if (!reasons.every((r) => typeof r === "string" && r.trim())) return "すべての選択肢に理由（正解は lead）が必要です";
   if (reasons.some((r) => REF_RE.test(r))) return "解説で [[c:N]]・[[fig:…]] を使わないでください（正誤カードでは参照先が無い）";
   if (q.tfContext != null && (typeof q.tfContext !== "string" || REF_RE.test(q.tfContext))) return "tfContext は参照を含まない文にしてください";
@@ -47,9 +51,10 @@ export function deriveTf(questions, labels = "kana", errors = []) {
     const num = q.id.split("-")[1];
     const context = q.tfContext ? `${q.tfContext.trim()}\n` : "";
     q.choices.forEach((choice, i) => {
-      const isAnswer = i === q.answer;
+      const multi = q.kind === "multi";
+      const isAnswer = multi ? q.answer.includes(i) : i === q.answer;
       const truth = isAnswer === (q.tf === "true");
-      const reason = (isAnswer ? q.explanation.lead : q.explanation.choices[i]).trim();
+      const reason = (isAnswer && !multi ? q.explanation.lead : q.explanation.choices[i]).trim();
       const verdict = truth ? "正しい" : "誤り";
       out.push({
         id: `${tfSet(q.set)}-${num}-${i + 1}`,

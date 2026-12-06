@@ -1,6 +1,7 @@
 // 問題データの検証（設計書 §11.1）。validate.mjs とデータパックの取込み（§5.4）で共用する
 // ファイルの実在・解答キー・fix_log など端末で見られないものは tools/checks/ に置く
 // KaTeX の構文検査は options.texCheck(tex) → エラー文 | null を渡したときだけ行う（Node 側から注入）
+import { KIND_NAMES } from "./answer.js";
 import { LABEL_SETS } from "./labels.js";
 import { dupKey } from "./normalize.js";
 import { mathSegments, parseBlocks, parseInline, references } from "./richtext.js";
@@ -11,7 +12,7 @@ export const CATEGORY_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const GLOSSARY_ID_RE = /^G\d{3,4}$/;
 export const APP_ID_RE = /^[a-z0-9]{2,8}$/;
 export const FIG_SRC_RE = /^images\/[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|webp)$/;
-export const KINDS = ["choice"]; // 出題形式（設計書 §3.3）。numeric を足すときはここにも
+export const KINDS = KIND_NAMES; // 出題形式（設計書 §3.3・core/logic/answer.js）
 export const SKILLS = ["recall", "concept", "calc"]; // 要件 E10
 
 const CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
@@ -117,11 +118,22 @@ export function validateDataset(data, config = {}, options = {}) {
     if (!catIds.has(q.category)) err(at, `category が語彙にありません: ${q.category}`);
     if (q.stem != null && !stemById.has(q.stem)) err(at, `stem が stems.json にありません: ${q.stem}`);
 
-    // 選択肢・解答
+    // 選択肢・解答（形式ごと）
+    const numeric = q.kind === "numeric";
+    const multi = q.kind === "multi";
     const choices = Array.isArray(q.choices) ? q.choices : [];
-    if (!Array.isArray(q.choices) || choices.length < 2 || choices.length > 10) err(at, "選択肢は2〜10件にしてください");
+    if (numeric) {
+      for (const f of ["choices", "choiceCols", "shuffle", "tf"]) if (q[f] != null) err(at, `数値入力の問題に ${f} は使えません`);
+      const a = q.answer;
+      const nonNeg = (v) => v == null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
+      if (!isObj(a) || typeof a.value !== "number" || !Number.isFinite(a.value)) err(at, "数値入力の answer は {value: 数値, tol?, rtol?, unit?} にしてください");
+      else if (!nonNeg(a.tol) || !nonNeg(a.rtol)) err(at, "answer の tol・rtol は0以上の数値にしてください");
+      else if (a.unit != null && typeof a.unit !== "string") err(at, "answer の unit は文字列にしてください");
+      else if (a.tol == null && a.rtol == null && !Number.isInteger(a.value)) warn(at, "小数の答えに許容誤差（tol か rtol）がありません（丸め方で不正解になります）");
+    } else if (!Array.isArray(q.choices) || choices.length < 2 || choices.length > 10) err(at, "選択肢は2〜10件にしてください");
     const cols = q.choiceCols;
-    if (cols != null) {
+    if (multi && cols != null) err(at, "複数選択の問題に choiceCols は使えません");
+    else if (cols != null) {
       if (!Array.isArray(cols) || cols.length < 2) err(at, "choiceCols は2列以上の配列にしてください");
       else if (!cols.every((c) => typeof c === "string")) err(at, "choiceCols の見出しは文字列にしてください");
       else if (!choices.every((c) => Array.isArray(c) && c.length === cols.length)) err(at, "choiceCols と各選択肢の列数が合いません");
@@ -129,7 +141,14 @@ export function validateDataset(data, config = {}, options = {}) {
     } else if (!choices.every((c) => typeof c === "string")) {
       err(at, "選択肢は文字列にしてください（表の選択肢は choiceCols を使う）");
     }
-    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= choices.length) err(at, "answer が範囲外です（0始まり）");
+    const inRange = (i) => Number.isInteger(i) && i >= 0 && i < choices.length;
+    if (multi) {
+      const a = q.answer;
+      if (!Array.isArray(a) || a.length < 1 || a.length >= choices.length || !a.every(inRange) || new Set(a).size !== a.length) {
+        err(at, "複数選択の answer は、正しい選択肢の番号（0始まり・重複なし・1つ以上で全部ではない）の配列にしてください");
+      }
+    } else if (!numeric && !inRange(q.answer)) err(at, "answer が範囲外です（0始まり）");
+    const isAnswer = (i) => (multi ? Array.isArray(q.answer) && q.answer.includes(i) : i === q.answer);
     const hasEmpty = choices.some((c) => c === "");
     if (hasEmpty && q.shuffle !== false) err(at, "空の選択肢がある問題は shuffle: false にしてください");
     if (q.shuffle != null && typeof q.shuffle !== "boolean") err(at, "shuffle は true/false にしてください");
@@ -138,12 +157,15 @@ export function validateDataset(data, config = {}, options = {}) {
     const ex = q.explanation;
     if (!isObj(ex) || typeof ex.lead !== "string" || !ex.lead.trim()) err(at, "explanation.lead が空です");
     const exChoices = isObj(ex) && Array.isArray(ex.choices) ? ex.choices : null;
-    if (!exChoices || exChoices.length !== choices.length) err(at, "explanation.choices の長さが choices と違います");
+    if (numeric) {
+      if (exChoices && exChoices.length) err(at, "数値入力の問題の解説は lead だけにしてください（explanation.choices は使わない）");
+    } else if (!exChoices || exChoices.length !== choices.length) err(at, "explanation.choices の長さが choices と違います");
     else {
       exChoices.forEach((e, i) => {
         if (typeof e !== "string") err(at, `explanation.choices[${i}] が文字列ではありません`);
-        else if (i !== q.answer && !e.trim()) err(at, `正解以外の解説 explanation.choices[${i}] が空です`);
-        else if (i === q.answer && e.trim()) warn(at, `正解の explanation.choices[${i}] は画面に出ません（正解の説明は lead に書く）`);
+        else if (multi && !e.trim()) err(at, `複数選択の問題は、すべての選択肢に解説（なぜ正しいか／誤りか）が要ります：explanation.choices[${i}]`);
+        else if (!multi && !isAnswer(i) && !e.trim()) err(at, `正解以外の解説 explanation.choices[${i}] が空です`);
+        else if (!multi && isAnswer(i) && e.trim()) warn(at, `正解の explanation.choices[${i}] は画面に出ません（正解の説明は lead に書く）`);
         else if (LEADING_LABEL_RE.test(e)) warn(at, `explanation.choices[${i}] の先頭に記号を書いています（アプリが付ける）`);
       });
     }
@@ -187,6 +209,7 @@ export function validateDataset(data, config = {}, options = {}) {
     // 正誤カードの元（要件 E11・tools/derive_tf.mjs）
     if (q.tf != null) {
       if (!["true", "false"].includes(q.tf)) err(at, "tf は \"true\"（正しいものを選ぶ問題）か \"false\"（誤っているものを選ぶ問題）にしてください");
+      if (multi && q.tf !== "true") err(at, "複数選択の問題の tf は \"true\"（answer が正しい記述）だけにしてください");
       if (typeof id === "string" && id.split("-").length > 2) err(at, "大問の設問には tf を付けられません");
       if (typeof q.set === "string" && !q.set.startsWith("C")) err(at, "tf は set が C で始まる問題（書籍の章）にだけ付けられます");
       if (cols != null || choices.some((c) => typeof c !== "string" || !c.trim() || /\[\[(c|fig):/.test(c))) {
@@ -205,7 +228,8 @@ export function validateDataset(data, config = {}, options = {}) {
       err(at, `出典「${src.exam}」はこのリポジトリの data/ に置けません（exam.config.json の publicSources・要件 E8）`);
     }
 
-    if (choices.length >= 2 && Number.isInteger(q.answer) && q.answer < choices.length) {
+    const dupReady = numeric ? isObj(q.answer) : multi ? Array.isArray(q.answer) && q.answer.every(inRange) : inRange(q.answer);
+    if ((numeric || choices.length >= 2) && dupReady) {
       const k = dupKey(q);
       if (!byDup.has(k)) byDup.set(k, []);
       byDup.get(k).push(q);

@@ -1,6 +1,7 @@
 // 模試（要件 L17・F8・設計書 §6.3）：ホーム（開始・再開・履歴）、本番（時間・移動・採点）、結果と見直し
 // SRS には書かない。解答のたびに中断用に保存するので、途中で離れても模試のホームから再開できる
 import { useEffect, useMemo, useRef, useState } from "react";
+import { identityOrder } from "../../logic/answer.js";
 import { choicesHash } from "../../logic/hash.js";
 import { gradeMock, hydrateProgress, mockPool, pickMockSet, recentMockIds } from "../../logic/mock.js";
 import { choiceOrder } from "../../logic/shuffle.js";
@@ -204,7 +205,7 @@ export function MockRun({ config, data, store, runId, index, labels }) {
         <QuestionView
           q={q}
           stem={q.stem ? data.stems.find((s) => s.id === q.stem) : undefined}
-          order={q.choices.map((_, k) => k)}
+          order={identityOrder(q)}
           labels={labels}
           header={{ pos: i + 1, total: run.ids.length }}
           revealed
